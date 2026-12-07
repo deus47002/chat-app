@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat · Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="dash">
+  
+  <button id="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+
+  <aside id="sidebar">
+    <div class="me" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+      <div style="display: flex; width: 100%; justify-content: space-between; align-items: center;">
+        <strong id="me-name"></strong>
+        <button class="ghost" onclick="openSettings()">⚙️ Settings</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+        <img id="my-avatar" src="https://ui-avatars.com/api/?name=User&background=random" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #334155;" />
+        <input type="file" id="avatar-upload" accept="image/*" style="display: none;" onchange="uploadAvatar(event)" />
+        <button class="ghost" style="font-size: 12px; padding: 6px 10px;" onclick="document.getElementById('avatar-upload').click()">Change Pic</button>
+      </div>
+    </div>
+    
+    <button class="ghost" style="width: 100%; margin-bottom: 8px;" onclick="loadDiscover()">👥 Discover People</button>
+
+    <input id="search" placeholder="🔍 Search username..." oninput="doSearch()" style="margin-bottom: 8px;" />
+    
+    <div id="search-results-container" style="display: none;">
+      <div style="font-size: 12px; color: #94a3b8; padding: 4px;">Search Results</div>
+      <ul id="search-results"></ul>
+    </div>
+
+    <div id="discover-container" style="display: none;">
+      <div style="font-size: 12px; color: #94a3b8; padding: 4px;">All Users</div>
+      <ul id="discover-list"></ul>
+    </div>
+
+    <div id="inbox-container">
+      <div style="font-size: 12px; color: #94a3b8; padding: 4px; margin-top: 10px;">Recent Chats</div>
+      <ul id="inbox-list"></ul>
+    </div>
+  </aside>
+
+  <main>
+    <div id="chat-header">Select a user to start chatting</div>
+    <div id="messages"></div>
+    
+    <form id="send-form" onsubmit="sendMessage(event)">
+      <input type="file" id="chat-file" style="display: none;" onchange="uploadChatFile(event)" />
+      
+      <button type="button" class="ghost" onclick="startCall('video')" title="Video Call">📹</button>
+      <button type="button" class="ghost" onclick="startCall('audio')" title="Voice Call">📞</button>
+      <button type="button" class="ghost" onclick="document.getElementById('chat-file').click()" title="Attach File">📎</button>
+      <button type="button" class="ghost" id="record-btn" onclick="toggleRecording()" title="Record Voice Note">🎤</button>
+
+      <input id="msg" placeholder="Type a message..." autocomplete="off" />
+      <button>Send</button>
+    </form>
+  </main>
+
+  <div id="incoming-call-modal" class="modal" style="display:none;">
+    <div class="modal-content" style="text-align: center; padding: 40px 20px;">
+      <h2 id="caller-name" style="font-size: 24px; margin-bottom: 5px;">User</h2>
+      <p style="color: #94a3b8; margin-bottom: 30px;">is calling you...</p>
+      <div class="row" style="justify-content: center; gap: 20px;">
+        <button onclick="acceptCall()" style="background: #22c55e; padding: 15px 30px; border-radius: 50%; font-size: 24px;" title="Accept">📞</button>
+        <button onclick="declineCall()" style="background: #ef4444; padding: 15px 30px; border-radius: 50%; font-size: 24px;" title="Decline">❌</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="active-call-bar" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1f1f22; padding: 20px; border-radius: 12px; border: 1px solid #22c55e; z-index: 1000; text-align: center; width: 90%; max-width: 800px;">
+    <span id="call-status" style="font-weight: bold; color: #22c55e; display: block; margin-bottom: 15px;">📞 In Call...</span>
+    <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px;">
+      <video id="remote-video" autoplay playsinline style="width: 50%; background: #000; border-radius: 8px; display:none;"></video>
+      <video id="local-video" autoplay playsinline muted style="width: 50%; background: #000; border-radius: 8px; display:none;"></video>
+    </div>
+    <button onclick="endCall()" style="background: #ef4444; padding: 10px 24px; font-size: 14px;">Hang Up</button>
+  </div>
+
+  <div id="settings-modal" class="modal">
+    <div class="modal-content">
+      <h2>Settings</h2>
+      <label>New Username</label>
+      <input id="new-username" placeholder="Leave blank to keep current" />
+      <label>New Password</label>
+      <input id="new-password" type="password" placeholder="Leave blank to keep current" />
+      <p id="settings-err" class="err"></p>
+      <div class="row" style="margin-top: 15px;">
+        <button onclick="saveSettings()">Save Changes</button>
+        <button class="ghost" onclick="closeSettings()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

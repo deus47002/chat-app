@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat · Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>💬 Chat App</h1>
+    <input id="username" placeholder="username" />
+    <input id="password" type="password" placeholder="password" />
+    <div class="row">
+      <button onclick="login()">Login</button>
+      <button class="ghost" onclick="register()">Register</button>
+    </div>
+    <p id="err" class="err"></p>
+  </div>
+
+  <script>
+    async function register() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const r = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const d = await r.json();
+      if (!r.ok) return (document.getElementById("err").textContent = d.error);
+      alert("Registered! Now login.");
+    }
+
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const r = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const d = await r.json();
+      if (!r.ok) return (document.getElementById("err").textContent = d.error);
+      localStorage.setItem("token", d.token);
+      localStorage.setItem("me", JSON.stringify({ id: d.id, username: d.username }));
+      location.href = "/chat.html";
+    }
+  </script>
+</body>
+</html>
