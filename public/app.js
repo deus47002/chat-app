@@ -313,7 +313,23 @@ let incomingOffer = null;
 let incomingCallerId = null;
 let isVideoCall = false;
 
-const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+// UPDATED: Added free TURN servers so video calls work across different networks
+const rtcConfig = { 
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { 
+      urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    { 
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
+  ] 
+};
 
 async function startCall(type) {
   if (!currentUser) return alert("Select a user first!");
